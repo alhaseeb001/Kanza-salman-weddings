@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import {
   Calendar,
   MapPin,
@@ -11,8 +11,7 @@ import {
   Utensils,
   HeartHandshake,
   Music,
-  Volume2,
-  VolumeX,
+  ExternalLink,
 } from "lucide-react";
 
 const EVENT_DETAILS = {
@@ -29,7 +28,7 @@ const EVENT_DETAILS = {
   googleMapsUrl:
     "https://maps.google.com/?q=Grand+Imperial+Banquet+Block+14+Gulistan-e-Jauhar+Karachi",
   songTitle: "Alfaaz — Hamza Malik & Zain Zohaib",
-  songUrl: "/alfaaz.mp3",
+  songYoutubeUrl: "https://www.youtube.com/watch?v=YFvnOULp-mY",
   schedule: [
     { label: "Barat", time: "09:00 PM", icon: Users },
     { label: "Dinner", time: "10:00 PM", icon: Utensils },
@@ -45,44 +44,6 @@ const EVENT_DETAILS = {
 export default function InvitationCard({ guestName }: { guestName: string }) {
   const [opened, setOpened] = useState(false);
   const [rsvpDone, setRsvpDone] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    const audio = new Audio(EVENT_DETAILS.songUrl);
-    audio.loop = true;
-    audioRef.current = audio;
-
-    return () => {
-      audio.pause();
-      audioRef.current = null;
-    };
-  }, []);
-
-  const startMusic = async () => {
-    if (!audioRef.current) return;
-    try {
-      await audioRef.current.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMusic = async () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      await startMusic();
-    }
-  };
-
-  const handleOpenCard = async () => {
-    setOpened(true);
-    await startMusic();
-  };
 
   const handleRsvp = () => {
     setRsvpDone(true);
@@ -108,17 +69,13 @@ export default function InvitationCard({ guestName }: { guestName: string }) {
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-stone-800 mb-3">
             {guestName}
           </h1>
-          <p className="text-sm text-stone-600 mb-6 leading-relaxed">
+          <p className="text-sm text-stone-600 mb-8 leading-relaxed">
             {EVENT_DETAILS.bismillahEnglish}.{" "}
             <span className="font-semibold text-rose-950">{EVENT_DETAILS.hosts}</span>{" "}
             request the pleasure of your company at the Wedding Ceremony of their beloved daughter.
           </p>
-          <p className="text-xs text-rose-800/90 mb-5 flex items-center justify-center gap-1.5">
-            <Music className="w-3.5 h-3.5" />
-            <span>Card khulte hi &ldquo;{EVENT_DETAILS.songTitle}&rdquo; play hoga</span>
-          </p>
           <button
-            onClick={handleOpenCard}
+            onClick={() => setOpened(true)}
             className="w-full py-3.5 px-6 rounded-full bg-rose-900 hover:bg-rose-950 text-rose-50 font-medium tracking-wide shadow-lg transition-all cursor-pointer"
           >
             Open Invitation Card
@@ -129,26 +86,7 @@ export default function InvitationCard({ guestName }: { guestName: string }) {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4 bg-gradient-to-b from-[#fdf2f4] via-[#fffafa] to-[#f6dfe4] flex items-center justify-center relative">
-      {/* Floating Music Button */}
-      <button
-        onClick={toggleMusic}
-        aria-label={isPlaying ? "Pause music" : "Play music"}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 rounded-full bg-rose-950 text-rose-50 shadow-xl border border-rose-300/40 text-xs font-medium cursor-pointer"
-      >
-        {isPlaying ? (
-          <>
-            <Volume2 className="w-4 h-4 text-amber-300 animate-pulse" />
-            <span>Alfaaz (Playing)</span>
-          </>
-        ) : (
-          <>
-            <VolumeX className="w-4 h-4 text-rose-200" />
-            <span>Play Alfaaz</span>
-          </>
-        )}
-      </button>
-
+    <div className="min-h-screen py-8 px-4 bg-gradient-to-b from-[#fdf2f4] via-[#fffafa] to-[#f6dfe4] flex items-center justify-center">
       <div className="max-w-lg w-full bg-white border border-rose-200 rounded-3xl shadow-2xl overflow-hidden">
         {/* Top Header */}
         <div className="bg-gradient-to-r from-rose-950 via-rose-900 to-rose-950 text-rose-50 py-6 px-6 text-center">
@@ -241,6 +179,29 @@ export default function InvitationCard({ guestName }: { guestName: string }) {
             })}
           </div>
 
+          {/* Song Link Box */}
+          <a
+            href={EVENT_DETAILS.songYoutubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between bg-amber-50/80 border border-amber-200 rounded-2xl px-4 py-3 text-left hover:bg-amber-100/70 transition"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-rose-900 text-rose-50 flex items-center justify-center shrink-0">
+                <Music className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-rose-900 font-bold">
+                  Featured Song
+                </p>
+                <p className="text-xs font-semibold text-stone-800">
+                  {EVENT_DETAILS.songTitle}
+                </p>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-rose-900 shrink-0" />
+          </a>
+
           {/* R.S.V.P. Contacts */}
           <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 text-left space-y-2.5">
             <p className="text-xs font-bold uppercase tracking-wider text-rose-900 border-b border-stone-200 pb-1.5">
@@ -287,5 +248,5 @@ export default function InvitationCard({ guestName }: { guestName: string }) {
       </div>
     </div>
   );
-      }
-         
+  }
+      
